@@ -9,7 +9,7 @@ Patients book, reschedule and cancel appointments by chatting in plain English o
 | **University** | University of Lahore |
 | **Members** | Solo team (one member covering all four roles) |
 | **Live demo** | https://shifacare-clinic-lyart.vercel.app |
-| **Demo video** | _link will be added here_ |
+| **Demo video** | https://drive.google.com/file/d/1yrVJzaAb1t5u6KIwmzm5t9AWx6w3JogR/view?usp=sharing |
 | **Repository** | https://github.com/shahidbnriaz/shifacare-clinic |
 
 📅 **Clinic date:** Tue 15 Dec 2026, 09:00 (Asia/Karachi), set once in `CLINIC_TODAY` / `CLINIC_NOW_TIME`
