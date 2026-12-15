@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
-import { addDays, cx, fmtDate, fmtStamp } from '../util'
+import { addDays, cx, doctorTheme, fmtDate, fmtStamp } from '../util'
 
 const ACTION_STYLE = { BOOKED: 'bg-emerald-100 text-emerald-800', RESCHEDULED: 'bg-sky-100 text-sky-800', CANCELLED: 'bg-rose-100 text-rose-800' }
 
-function Stat({ label, value, tone }) {
+function Stat({ label, value, tone, icon, bg }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3">
-      <div className="text-xs text-slate-500">{label}</div>
-      <div className={cx('text-2xl font-bold', tone)}>{value}</div>
+    <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex items-center gap-3 shadow-sm">
+      <span className={cx('w-11 h-11 rounded-xl grid place-items-center text-xl', bg)}>{icon}</span>
+      <div>
+        <div className={cx('text-2xl font-bold leading-none', tone)}>{value}</div>
+        <div className="text-xs text-slate-500 mt-1">{label}</div>
+      </div>
     </div>
   )
 }
@@ -27,8 +30,8 @@ function AppointmentsTable({ rows }) {
             const last = a.history.at(-1)
             return (
               <tr key={a.id} className={cx('align-top hover:bg-slate-50/70', a.status === 'CANCELLED' && 'text-slate-400')}>
-                <td className="px-4 py-3"><div className="font-medium text-slate-900">{a.patient_name}</div>{a.reason && <div className="text-xs text-slate-500">{a.reason}</div>}</td>
-                <td className="px-4 py-3"><div>{a.doctor_name}</div><div className="text-xs text-slate-500">{a.speciality}</div></td>
+                <td className="px-4 py-3"><div className="flex items-center gap-2.5"><span className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 grid place-items-center text-[11px] font-bold shrink-0">{a.patient_name.split(' ').map((p) => p[0]).join('')}</span><div><div className="font-medium text-slate-900">{a.patient_name}</div>{a.reason && <div className="text-xs text-slate-500">{a.reason}</div>}</div></div></td>
+                <td className="px-4 py-3"><div className="flex items-center gap-2"><span className={cx('w-2.5 h-2.5 rounded-full shrink-0', doctorTheme(a.doctor_id).dot)} /><span className="font-medium text-slate-800">{a.doctor_name}</span></div><div className="text-xs text-slate-500 pl-[18px]">{a.speciality}</div></td>
                 <td className="px-4 py-3 whitespace-nowrap font-medium">{fmtDate(a.date)}</td>
                 <td className="px-4 py-3 font-semibold">{a.time}</td>
                 <td className="px-4 py-3"><span className={cx('text-xs font-semibold rounded-full px-2 py-0.5', a.status === 'BOOKED' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600')}>{a.status}</span></td>
@@ -78,13 +81,13 @@ function Schedule({ date, setDate, today }) {
           {data?.doctors.map((d) => (
             <div key={d.id} className="rounded-2xl border border-slate-200 overflow-hidden">
               <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
-                <div className="font-semibold text-slate-900">{d.name}</div>
+                <div className="font-semibold text-slate-900 flex items-center gap-2"><span className={cx('w-2.5 h-2.5 rounded-full', doctorTheme(d.id).dot)} />{d.name}</div>
                 <div className="text-xs text-slate-500">{d.speciality}</div>
               </div>
               {!d.working ? <p className="p-4 text-sm text-slate-500">Not working this day.<br /><span className="text-xs">{d.hours}</span></p> : (
                 <ul className="p-2 space-y-1">
                   {d.slots.map((s) => (
-                    <li key={s.time} className={cx('flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm', s.patient ? 'bg-teal-600 text-white' : s.past ? 'bg-slate-50 text-slate-400' : 'bg-emerald-50 text-emerald-800')}>
+                    <li key={s.time} className={cx('flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm', s.patient ? doctorTheme(d.id).solid : s.past ? 'bg-slate-50 text-slate-400' : 'bg-emerald-50 text-emerald-800')}>
                       <span className="font-mono font-semibold w-12">{s.time}</span>
                       <span className="truncate">{s.patient || (s.past ? 'Past' : 'Free')}</span>
                     </li>
@@ -173,10 +176,10 @@ export default function ReceptionView({ user, config }) {
       {error && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">{error}</div>}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Stat label="Booked (shown)" value={booked.length} tone="text-teal-700" />
-        <Stat label="Cancelled (shown)" value={rows.length - booked.length} tone="text-slate-500" />
-        <Stat label={`Today (${config?.todayLabel || ''})`} value={todayCount} tone="text-slate-900" />
-        <Stat label="Changes logged" value={changes.length} tone="text-sky-700" />
+        <Stat icon="📅" bg="bg-teal-50" label="Booked appointments" value={booked.length} tone="text-teal-700" />
+        <Stat icon="✖️" bg="bg-slate-100" label="Cancelled" value={rows.length - booked.length} tone="text-slate-600" />
+        <Stat icon="⏰" bg="bg-amber-50" label={`Today · ${config?.todayLabel || ''}`} value={todayCount} tone="text-slate-900" />
+        <Stat icon="📝" bg="bg-sky-50" label="Changes logged" value={changes.length} tone="text-sky-700" />
       </div>
 
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
@@ -189,10 +192,15 @@ export default function ReceptionView({ user, config }) {
           <>
             <div className="flex flex-wrap gap-2 p-4 bg-slate-50/50 border-b border-slate-100">
               {isReception && (
-                <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white">
-                  <option value="">All doctors</option>
-                  {doctors.map((d) => <option key={d.id} value={d.id}>{d.name} — {d.speciality}</option>)}
-                </select>
+                <div className="flex flex-wrap gap-1.5 mr-2">
+                  <button onClick={() => setDoctorId('')} className={cx('rounded-full border px-3 py-1.5 text-sm font-medium', !doctorId ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50')}>All doctors</button>
+                  {doctors.map((d) => (
+                    <button key={d.id} onClick={() => setDoctorId(String(d.id))}
+                      className={cx('rounded-full border px-3 py-1.5 text-sm font-medium flex items-center gap-1.5', String(d.id) === doctorId ? doctorTheme(d.id).solid + ' border-transparent' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')}>
+                      <span className={cx('w-2 h-2 rounded-full', String(d.id) === doctorId ? 'bg-white' : doctorTheme(d.id).dot)} />{d.name}
+                    </button>
+                  ))}
+                </div>
               )}
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white" />
               <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white">

@@ -14,3 +14,11 @@ export const fmtStamp = (s) => {
 };
 export const initials = (name = '') => name.replace(/^Dr\.\s*/, '').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
 export const cx = (...c) => c.filter(Boolean).join(' ');
+
+// One colour per doctor, used everywhere so staff and patients recognise them at a glance.
+const DOCTOR_THEME = {
+  1: { dot: 'bg-teal-500', soft: 'bg-teal-50 text-teal-800 border-teal-200', solid: 'bg-teal-600 text-white', ring: 'ring-teal-200', icon: '🩺' },
+  2: { dot: 'bg-violet-500', soft: 'bg-violet-50 text-violet-800 border-violet-200', solid: 'bg-violet-600 text-white', ring: 'ring-violet-200', icon: '🦷' },
+  3: { dot: 'bg-amber-500', soft: 'bg-amber-50 text-amber-800 border-amber-200', solid: 'bg-amber-500 text-white', ring: 'ring-amber-200', icon: '🧸' },
+}
+export const doctorTheme = (id) => DOCTOR_THEME[id] || DOCTOR_THEME[1]

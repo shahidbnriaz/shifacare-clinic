@@ -47,7 +47,7 @@ function Bubble({ m, busyCard, onConfirm, onCancel, onPick, disabled }) {
   )
 }
 
-export default function Chat({ user, onChanged }) {
+export default function Chat({ user, onChanged, askRef, appointments }) {
   const [messages, setMessages] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [input, setInput] = useState('')
@@ -102,15 +102,20 @@ export default function Chat({ user, onChanged }) {
     setMessages([])
   }
 
+  if (askRef) askRef.current = send
   const first = user.name.split(' ')[0]
+  const hasAppt = appointments?.some((a) => a.status === 'BOOKED')
+  const QUICK = hasAppt
+    ? ['Show my appointments', 'Move my appointment to Friday, same time', 'Parson busy hoon, Friday kar do', 'Cancel my appointment']
+    : ['Book Dr. Nadia tomorrow at 11', 'Dentist on Wednesday at 4', 'Kal Dr. Amna ke paas bachay ke liye time chahiye', 'What times are free on Friday?']
 
   return (
-    <section className="bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col min-h-0">
+    <section className="bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col min-h-0 h-[78vh] lg:h-auto">
       <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full bg-teal-600 text-white grid place-items-center font-bold text-sm">AI</div>
+        <div className="relative"><div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-white grid place-items-center font-bold text-sm shadow-sm">AI</div><span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" /></div>
         <div>
-          <h2 className="font-semibold text-slate-900">Clinic assistant</h2>
-          <p className="text-xs text-slate-500">Book, move or cancel in English or Roman Urdu · nothing changes until you confirm</p>
+          <h2 className="font-semibold text-slate-900">ShifaCare assistant <span className="ml-1 align-middle text-[10px] font-semibold uppercase tracking-wide rounded-full bg-emerald-100 text-emerald-700 px-1.5 py-0.5">Online</span></h2>
+          <p className="text-xs text-slate-500 hidden sm:block">Book, move or cancel in English or Roman Urdu · nothing changes until you confirm</p>
         </div>
         {messages.length > 0 && <button onClick={newChat} disabled={busy} className="ml-auto text-sm text-slate-500 hover:text-slate-800 disabled:opacity-50">New chat</button>}
       </div>
@@ -149,6 +154,13 @@ export default function Chat({ user, onChanged }) {
         <div ref={endRef} />
       </div>
 
+      {!busy && messages.length > 0 && (
+        <div className="px-3 sm:px-4 pt-2 flex gap-2 overflow-x-auto">
+          {QUICK.map((q) => (
+            <button key={q} onClick={() => send(q)} className="shrink-0 rounded-full border border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50 text-xs text-slate-700 px-3 py-1.5 transition">{q}</button>
+          ))}
+        </div>
+      )}
       {error && <div className="mx-4 mb-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>}
       <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="p-3 sm:p-4 border-t border-slate-100 flex gap-2">
         <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} disabled={busy} maxLength={1000}

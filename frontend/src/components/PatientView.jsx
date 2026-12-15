@@ -5,9 +5,11 @@ import MyAppointments from './MyAppointments'
 
 export default function PatientView({ user, config }) {
   const [appointments, setAppointments] = useState(null)
+  const [doctors, setDoctors] = useState([])
   const [error, setError] = useState('')
   const [flashIds, setFlashIds] = useState([])
   const prev = useRef(null)
+  const askRef = useRef(null) // lets side panels send a message into the chat
 
   const load = useCallback(async () => {
     try {
@@ -22,12 +24,13 @@ export default function PatientView({ user, config }) {
     } catch (e) { setError(e.message) }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load(); api('/doctors').then(setDoctors).catch(() => {}) }, [load])
 
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-5 h-[calc(100vh-7.5rem)] min-h-[560px]">
-      <Chat user={user} config={config} onChanged={load} />
-      <MyAppointments appointments={appointments} error={error} flashIds={flashIds} onRefresh={load} />
+    <div className="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-5 lg:h-[calc(100vh-7.5rem)] lg:min-h-[600px]">
+      <Chat user={user} config={config} onChanged={load} askRef={askRef} appointments={appointments} />
+      <MyAppointments appointments={appointments} doctors={doctors} error={error} flashIds={flashIds} onRefresh={load}
+        onAsk={(text) => askRef.current?.(text)} />
     </div>
   )
 }
