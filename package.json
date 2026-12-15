@@ -1,0 +1,11 @@
+{
+  "name": "hackathon",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "install:all": "npm i && npm --prefix backend i && npm --prefix frontend i"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
