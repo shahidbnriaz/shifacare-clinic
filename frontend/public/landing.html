@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShifaCare Family Clinic — book your doctor by chatting</title>
+<meta name="description" content="Book, reschedule or cancel at ShifaCare Family Clinic by chatting in English or Roman Urdu. The clinic system checks the real schedule and nothing changes until you confirm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECFDF5}
+a{color:#0F766E}a:hover{color:#134E4A}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes blob{0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}50%{transform:translate(50px,30px) rotate(25deg) scale(1.1)}}
+@keyframes bob{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes dot{0%,100%{opacity:.35}50%{opacity:1}}
+.up{animation:up .9s cubic-bezier(.2,.8,.2,1) both}.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}
+.blob{animation:blob 22s ease-in-out infinite}.blob2{animation:blob 28s ease-in-out infinite reverse}
+.bob{animation:bob 1.2s ease-in-out infinite}.b2{animation-delay:.2s}.b3{animation-delay:.4s}.dot{animation:dot 1.4s ease-in-out infinite}
+.glass{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 50px -30px rgba(15,94,87,.35)}
+.card{transition:transform .35s,box-shadow .35s}.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px -28px rgba(15,94,87,.45)}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(11,59,53,.6)}
+.pill{transition:background .25s,border-color .25s}.pill:hover{background:rgba(255,255,255,.12);border-color:rgba(167,243,208,.5)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>html{scroll-behavior:smooth}</style>
+</head>
+<body>
+<div style="position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #0B2A26; background: linear-gradient(180deg, #F0FDF9 0%, #D1FAE5 18%, #E6FFFA 40%, #F0FDF9 60%, #CCFBF1 85%, #F0FDF9 100%); min-height: 100vh">
+<div class="blob" aria-hidden="true" style="position: absolute; top: -160px; left: -120px; width: 680px; height: 680px; border-radius: 42% 58% 60% 40%; background: radial-gradient(circle at 30% 30%, rgba(52,211,153,0.45), rgba(45,212,191,0.12) 70%); filter: blur(36px); pointer-events: none"></div>
+<div class="blob2" aria-hidden="true" style="position: absolute; top: -100px; right: -160px; width: 640px; height: 640px; border-radius: 55% 45% 40% 60%; background: radial-gradient(circle at 60% 40%, rgba(163,230,53,0.3), rgba(52,211,153,0.08) 70%); filter: blur(36px); pointer-events: none"></div>
+<div class="blob" aria-hidden="true" style="position: absolute; top: 3300px; right: -180px; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle, rgba(45,212,191,0.35), transparent 70%); filter: blur(30px); pointer-events: none"></div>
+<header style="position: sticky; top: 0; z-index: 20; background: rgba(240,253,249,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 16px clamp(24px, 5vw, 96px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0B2A26"><span style="width: 38px; height: 38px; border-radius: 12px; background: #0F766E; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em">ShifaCare<span style="color: #10B981">.</span></span></a>
+<nav class="glass" aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; border-radius: 999px; box-shadow: 0 10px 30px -20px rgba(15,94,87,0.4)">
+<a href="#ai" style="padding: 10px 16px; border-radius: 999px; font-size: 15px; text-decoration: none; color: #36554F">AI assistant</a>
+<a href="#how" style="padding: 10px 16px; border-radius: 999px; font-size: 15px; text-decoration: none; color: #36554F">How it works</a>
+<a href="#features" style="padding: 10px 16px; border-radius: 999px; font-size: 15px; text-decoration: none; color: #36554F">Features</a>
+<a href="#doctors" style="padding: 10px 16px; border-radius: 999px; font-size: 15px; text-decoration: none; color: #36554F">Doctors</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="https://shifacare-clinic-lyart.vercel.app" style="padding: 12px 14px; font-size: 15px; font-weight: 500; text-decoration: none; color: #0B2A26">Log in</a>
+<a class="btn" href="https://shifacare-clinic-lyart.vercel.app" style="padding: 13px 22px; border-radius: 999px; background: #0B3B35; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none">Open the app</a>
+</div>
+</header>
+<section id="top" style="position: relative; padding: 56px clamp(24px, 5vw, 96px) 72px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px">
+<a class="up glass" href="#ai" style="display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; text-decoration: none; color: #0B2A26; font-size: 15px; box-shadow: none"><span style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: linear-gradient(135deg, #10B981, #0F766E); color: #fff; font-weight: 600; font-size: 13px"><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>New</span>Book, move or cancel in English or Roman Urdu<span aria-hidden="true">→</span></a>
+<h1 class="up d1" style="margin: 0; max-width: 980px; font-size: clamp(44px, 6.2vw, 84px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700">Book your doctor by <span style="color: #0F766E">simply chatting.</span></h1>
+<p class="up d2" style="margin: 0; max-width: 660px; font-size: 19px; line-height: 1.6; color: #4E6B65">Type what you need. ShifaCare checks the clinic's real schedule, offers free slots, and changes nothing until you confirm.</p>
+<div class="up d3" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+<a class="btn" href="https://shifacare-clinic-lyart.vercel.app" style="display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 24px; border-radius: 999px; background: #0B3B35; color: #fff; font-weight: 600; font-size: 16px; text-decoration: none">Try the live demo<span style="width: 40px; height: 40px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B3B35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a class="btn glass" href="https://drive.google.com/file/d/1yrVJzaAb1t5u6KIwmzm5t9AWx6w3JogR/view?usp=sharing" style="display: flex; align-items: center; gap: 12px; padding: 8px 24px 8px 8px; border-radius: 999px; color: #0B2A26; font-weight: 600; font-size: 16px; text-decoration: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #0B3B35; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span>Watch the 2-min demo</a>
+</div>
+<div class="up d3" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; font-size: 14px; color: #4E6B65">
+<span style="display: flex; align-items: center; gap: 7px"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#10B981"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up needed to try</span><span style="display: flex; align-items: center; gap: 7px"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#10B981"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No double booking</span><span style="display: flex; align-items: center; gap: 7px"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#10B981"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>You confirm every change</span>
+</div>
+<div class="up d4 glass" style="margin-top: 36px; width: 100%; max-width: 1200px; border-radius: 34px; padding: 14px; text-align: left; box-shadow: 0 50px 100px -50px rgba(15,94,87,0.55)">
+<div style="border-radius: 24px; background: #F4FBF8; border: 1px solid #E1F2EC; padding: 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 18px">ShifaCare<span style="color: #10B981">.</span></span>
+<div style="flex: 0 1 420px; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 8px; border-radius: 999px; background: #fff; border: 1px solid #E1F2EC; font-size: 13px; color: #6B8781"><span style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #10B981, #0F766E); display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span><span style="flex: 1">Ask ShifaCare, e.g. "kal 11 baje Dr. Nadia"…</span><span style="width: 28px; height: 28px; border-radius: 50%; background: #0B3B35; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="padding: 7px 12px; border-radius: 999px; background: #E3F6EF; color: #0F5E57; font-size: 13px; font-weight: 600">Clinic date: Tue 15 Dec 2026 · 09:00</span><span style="width: 34px; height: 34px; border-radius: 50%; background: #0F766E; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">BH</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 250px; min-width: 0; border-radius: 18px; background: #fff; border: 1px solid #E1F2EC; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; font-size: 15px"><b>My appointments</b><span style="color: #6B8781; font-size: 13px">1 booked</span></div>
+<div style="border-radius: 14px; padding: 14px; background: linear-gradient(135deg, #0F766E, #10B981); color: #fff; display: flex; gap: 12px; align-items: center"><span style="width: 48px; padding: 6px 0; border-radius: 10px; background: #fff; color: #0F5E57; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.2">DEC<br><span style="font-size: 20px">17</span></span><div style="font-size: 13px; line-height: 1.5"><b style="font-size: 16px">11:00</b><br>Dr. Nadia Rehman<br><span style="color: #D1FAE5">General check-up</span></div></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #D1FAE5; color: #0F5E57; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center">NR</span><div style="flex: 1; min-width: 0"><b>Dr. Nadia Rehman</b><br><span style="color: #6B8781">Mon–Fri · 10:00–13:00</span></div></div><div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #E0F2FE; color: #075985; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center">KM</span><div style="flex: 1; min-width: 0"><b>Dr. Kashif Mir</b><br><span style="color: #6B8781">Mon, Wed, Fri · 15:00–18:00</span></div></div><div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #FEF3C7; color: #92400E; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center">AF</span><div style="flex: 1; min-width: 0"><b>Dr. Amna Farooq</b><br><span style="color: #6B8781">Tue, Thu · 11:00–14:00</span></div></div>
+</div>
+<div style="flex: 2 1 400px; min-width: 0; border-radius: 18px; background: #fff; border: 1px solid #E1F2EC; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; font-size: 15px"><b>Assistant</b><span style="display: flex; align-items: center; gap: 6px; color: #10B981; font-size: 13px; font-weight: 600"><span class="dot" style="width: 7px; height: 7px; border-radius: 50%; background: #10B981"></span>Online</span></div>
+<div style="align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: #0B3B35; color: #fff; font-size: 14px">I'm busy the day after tomorrow, can we move it to Friday, same time?</div>
+<div style="align-self: flex-start; padding: 8px 12px; border-radius: 12px; background: #F0FAF6; color: #4E6B65; font-size: 12.5px; line-height: 1.6">✓ Understanding your request…<br>✓ Checking Dr. Nadia's availability on Friday 18 December at 11:00…</div>
+<div style="border: 1px solid #CDEFE6; border-radius: 14px; overflow: hidden"><div style="padding: 8px 14px; background: #0F766E; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.07em">MOVE APPOINTMENT · PLEASE CONFIRM</div><div style="padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px"><span><s style="color: #8AA39E">Thu 17 Dec 11:00</s> → <b style="color: #0F766E">Fri 18 Dec 11:00</b></span><span style="display: flex; gap: 8px"><button type="button" style="min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #0F766E; color: #fff; font: 600 13px Inter, sans-serif">Confirm</button><button type="button" style="min-height: 38px; padding: 0 16px; border: 1px solid #CDEFE6; border-radius: 999px; background: #fff; color: #0B2A26; font: 600 13px Inter, sans-serif">Cancel</button></span></div></div>
+</div>
+<div style="flex: 1 1 250px; min-width: 0; border-radius: 18px; background: #fff; border: 1px solid #E1F2EC; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; font-size: 15px"><b>Dr. Nadia · Fri 18 Dec</b></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: #F7FCFA; font-size: 13px"><b style="width: 44px; font-family: 'Plus Jakarta Sans', sans-serif">10:00</b><span style="flex: 1; color: #0F766E">Free</span></div><div style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: #F7FCFA; font-size: 13px"><b style="width: 44px; font-family: 'Plus Jakarta Sans', sans-serif">10:30</b><span style="flex: 1; color: #0F766E">Free</span></div><div style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: #D1FAE5; font-size: 13px"><b style="width: 44px; font-family: 'Plus Jakarta Sans', sans-serif">11:00</b><span style="flex: 1; color: #0F5E57">Free · your new time</span></div><div style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: #F7FCFA; font-size: 13px"><b style="width: 44px; font-family: 'Plus Jakarta Sans', sans-serif">11:30</b><span style="flex: 1; color: #0F766E">Free</span></div><div style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: #F7FCFA; font-size: 13px"><b style="width: 44px; font-family: 'Plus Jakarta Sans', sans-serif">12:00</b><span style="flex: 1; color: #0F766E">Free</span></div><div style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: #F7FCFA; font-size: 13px"><b style="width: 44px; font-family: 'Plus Jakarta Sans', sans-serif">12:30</b><span style="flex: 1; color: #0F766E">Free</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="ai" style="position: relative; margin: 24px clamp(12px, 2vw, 32px); border-radius: 40px; overflow: hidden; background: linear-gradient(140deg, #052E28 0%, #0B3B35 45%, #072823 100%); color: #F0FDF9">
+<div aria-hidden="true" style="position: absolute; top: -200px; left: -160px; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(52,211,153,0.35), transparent 65%); filter: blur(20px); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; bottom: -260px; right: -120px; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle, rgba(190,242,100,0.18), transparent 65%); filter: blur(20px); pointer-events: none"></div>
+<div style="position: relative; padding: 88px clamp(24px, 5vw, 88px); display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<span style="align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); font-size: 13px; font-weight: 600; letter-spacing: 0.08em"><span style="width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #34D399, #0F766E); display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span>SHIFACARE AI</span>
+<h2 style="margin: 0; font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700">Just ask.<br>ShifaCare does the rest.</h2>
+<p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.6; color: #B5D9D0">Type in English or Roman Urdu. The assistant understands your request, checks the real schedule, and always asks before it changes anything.</p>
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 520px">
+<a class="pill" href="https://shifacare-clinic-lyart.vercel.app" style="display: flex; align-items: center; gap: 14px; padding: 9px 20px 9px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #F0FDF9; text-decoration: none; font-size: 16px"><span style="flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"/></svg></span>"Move my appointment to Friday, same time"</a>
+<a class="pill" href="https://shifacare-clinic-lyart.vercel.app" style="display: flex; align-items: center; gap: 14px; padding: 9px 20px 9px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #F0FDF9; text-decoration: none; font-size: 16px"><span style="flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>"Kal Dr. Nadia ke saath 11 baje"</a>
+<a class="pill" href="https://shifacare-clinic-lyart.vercel.app" style="display: flex; align-items: center; gap: 14px; padding: 9px 20px 9px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #F0FDF9; text-decoration: none; font-size: 16px"><span style="flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0z"/></svg></span>"Dentist on Wednesday at 4"</a>
+<a class="pill" href="https://shifacare-clinic-lyart.vercel.app" style="display: flex; align-items: center; gap: 14px; padding: 9px 20px 9px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #F0FDF9; text-decoration: none; font-size: 16px"><span style="flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span>"Cancel my appointment"</a>
+</div>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center">
+<div style="width: min(470px, 100%); border-radius: 30px; overflow: hidden; background: linear-gradient(160deg, rgba(240,253,249,0.92), rgba(209,250,229,0.82)); border: 1px solid rgba(255,255,255,0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #0B2A26; box-shadow: 0 50px 90px -40px rgba(0,0,0,0.7)">
+<div style="padding: 16px 18px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(15,118,110,0.12)"><span style="width: 40px; height: 40px; border-radius: 50%; background: #0F766E; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">BH</span><div style="flex: 1"><b style="font-size: 15px">Bilal Hassan</b><div style="font-size: 12px; color: #4E6B65; display: flex; align-items: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #10B981"></span>Patient · General check-up</div></div><span style="padding: 7px 12px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 600">New chat</span></div>
+<div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<span style="align-self: center; padding: 4px 12px; border-radius: 999px; background: rgba(15,118,110,0.08); font-size: 12px; color: #4E6B65">Today</span>
+<div style="align-self: flex-start; max-width: 85%; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: #fff">Parson busy hoon, Friday kar do</div>
+<div style="align-self: flex-end; max-width: 90%; padding: 12px; border-radius: 14px 4px 14px 14px; background: #0B3B35; color: #fff; display: flex; flex-direction: column; gap: 10px">Friday 18 December at 11:00 is free with Dr. Nadia Rehman. Move it there?<div style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.1)"><span style="width: 42px; padding: 4px 0; border-radius: 8px; background: #fff; color: #0F5E57; text-align: center; font-size: 10px; font-weight: 700; line-height: 1.2">DEC<br><span style="font-size: 17px">18</span></span><div style="flex: 1; font-size: 13px"><b>Fri 18 Dec · 11:00</b><br><span style="color: #A7F3D0">was Thu 17 Dec · 11:00</span></div><span style="padding: 7px 12px; border-radius: 999px; background: #34D399; color: #032B25; font-size: 12px; font-weight: 700">Confirm</span></div></div>
+<div style="align-self: flex-start; max-width: 85%; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: #fff">Haan, theek hai</div>
+<div style="align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 14px 4px 14px 14px; background: #0B3B35; color: #fff">Done! Your appointment is now Friday 18 December at 11:00.</div>
+<div style="align-self: flex-start; display: flex; gap: 5px; padding: 12px 14px; border-radius: 14px; background: #fff"><span class="bob" style="width: 7px; height: 7px; border-radius: 50%; background: #10B981"></span><span class="bob b2" style="width: 7px; height: 7px; border-radius: 50%; background: #34D399"></span><span class="bob b3" style="width: 7px; height: 7px; border-radius: 50%; background: #A7F3D0"></span></div>
+</div>
+<div style="margin: 4px 14px 14px; padding: 6px 6px 6px 16px; border-radius: 999px; background: #fff; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #8AA39E"><span style="flex: 1">Write a message…</span><span style="width: 38px; height: 38px; border-radius: 50%; background: #10B981; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></span></div>
+</div>
+</div>
+</div>
+</section>
+<section id="how" style="position: relative; padding: 96px clamp(24px, 5vw, 96px) 72px; display: flex; flex-direction: column; gap: 40px">
+<div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.1em; color: #0F766E">HOW IT WORKS</span><h2 style="margin: 0; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 700">Three steps. Nothing changes without you.</h2></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<div class="glass card" style="flex: 1 1 300px; min-width: 0; padding: 30px; border-radius: 26px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #10B981">01</span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600">Say what you need</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4E6B65">Book, move or cancel in your own words: &quot;Friday same time&quot;, &quot;kal subah&quot;, &quot;dentist on Wednesday at 4&quot;.</p>
+</div>
+<div class="glass card" style="flex: 1 1 300px; min-width: 0; padding: 30px; border-radius: 26px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #10B981">02</span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600">We check the real schedule</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4E6B65">The clinic system checks working days, hours and free slots, and suggests the nearest free times if yours is taken.</p>
+</div>
+<div class="glass card" style="flex: 1 1 300px; min-width: 0; padding: 30px; border-radius: 26px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #10B981">03</span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600">You confirm</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4E6B65">A card shows the old and new time. Your appointment changes only when you press Confirm.</p>
+</div>
+</div>
+</section>
+<section id="features" style="position: relative; padding: 72px clamp(24px, 5vw, 96px); display: flex; flex-direction: column; align-items: center; gap: 48px">
+<h2 style="margin: 0; text-align: center; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700">Everything a booking needs.<br>Nothing it doesn't.</h2>
+<div style="width: 100%; max-width: 1200px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<div class="card" style="padding: 30px; border-radius: 28px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px -28px rgba(15,94,87,0.35); display: flex; flex-direction: column; gap: 10px">
+<span style="width: 50px; height: 50px; border-radius: 50%; background: #D1FAE5; display: flex; align-items: center; justify-content: center; margin-bottom: 14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"/></svg></span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">Smart booking</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #5A7670">Book, reschedule or cancel by chat. Dates like kal, parson and next Monday are worked out for you.</p>
+</div>
+<div class="card" style="padding: 30px; border-radius: 28px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px -28px rgba(15,94,87,0.35); display: flex; flex-direction: column; gap: 10px">
+<span style="width: 50px; height: 50px; border-radius: 50%; background: #E0F2FE; display: flex; align-items: center; justify-content: center; margin-bottom: 14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0369A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">English and Roman Urdu</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #5A7670">Understands &quot;parson busy hoon, Friday kar do&quot; as well as plain English, and replies in your language.</p>
+</div>
+<div class="card" style="padding: 30px; border-radius: 28px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px -28px rgba(15,94,87,0.35); display: flex; flex-direction: column; gap: 10px">
+<span style="width: 50px; height: 50px; border-radius: 50%; background: #EDE9FE; display: flex; align-items: center; justify-content: center; margin-bottom: 14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">No double booking</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #5A7670">Each slot is checked when offered and again when saved, with a database lock so two patients never get the same time.</p>
+</div>
+<div class="card" style="padding: 30px; border-radius: 28px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px -28px rgba(15,94,87,0.35); display: flex; flex-direction: column; gap: 10px">
+<span style="width: 50px; height: 50px; border-radius: 50%; background: #ECFCCB; display: flex; align-items: center; justify-content: center; margin-bottom: 14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4D7C0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">Live progress</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #5A7670">See each step as it happens, like &quot;Checking Dr. Nadia’s availability on Friday 18 December…&quot;</p>
+</div>
+<div class="card" style="padding: 30px; border-radius: 28px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px -28px rgba(15,94,87,0.35); display: flex; flex-direction: column; gap: 10px">
+<span style="width: 50px; height: 50px; border-radius: 50%; background: #FEF3C7; display: flex; align-items: center; justify-content: center; margin-bottom: 14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">Private by design</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #5A7670">Each patient sees only their own appointments. Nobody is told who holds a taken slot.</p>
+</div>
+<div class="card" style="padding: 30px; border-radius: 28px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px -28px rgba(15,94,87,0.35); display: flex; flex-direction: column; gap: 10px">
+<span style="width: 50px; height: 50px; border-radius: 50%; background: #CCFBF1; display: flex; align-items: center; justify-content: center; margin-bottom: 14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+<h3 style="margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">Reception dashboard</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #5A7670">Every booking and change in one view, with filters, a day schedule and the full history of each appointment.</p>
+</div>
+</div>
+</section>
+<section id="doctors" style="position: relative; padding: 72px clamp(24px, 5vw, 96px); display: flex; flex-direction: column; gap: 40px">
+<div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.1em; color: #0F766E">OUR DOCTORS</span><h2 style="margin: 0; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 700">30-minute slots, Monday to Friday.</h2></div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div class="glass card" style="flex: 1 1 300px; min-width: 0; padding: 28px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<span style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #A7F3D0, #10B981); color: #053B34; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center">NR</span>
+<div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Dr. Nadia Rehman</h3><div style="font-size: 14px; color: #4E6F69">General Physician</div></div>
+<div style="display: flex; gap: 6px; width: 100%"><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Mon</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Tue</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Wed</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Thu</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Fri</span></div>
+<div style="font-size: 15px"><b>10:00 – 13:00</b> · last appointment 12:30</div>
+</div>
+<div class="glass card" style="flex: 1 1 300px; min-width: 0; padding: 28px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<span style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #A7F3D0, #10B981); color: #053B34; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center">KM</span>
+<div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Dr. Kashif Mir</h3><div style="font-size: 14px; color: #4E6F69">Dentist</div></div>
+<div style="display: flex; gap: 6px; width: 100%"><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Mon</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: rgba(15,118,110,0.08); color: #5D7C76">Tue</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Wed</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: rgba(15,118,110,0.08); color: #5D7C76">Thu</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Fri</span></div>
+<div style="font-size: 15px"><b>15:00 – 18:00</b> · last appointment 17:30</div>
+</div>
+<div class="glass card" style="flex: 1 1 300px; min-width: 0; padding: 28px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<span style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #A7F3D0, #10B981); color: #053B34; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center">AF</span>
+<div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Dr. Amna Farooq</h3><div style="font-size: 14px; color: #4E6F69">Paediatrician (children)</div></div>
+<div style="display: flex; gap: 6px; width: 100%"><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: rgba(15,118,110,0.08); color: #5D7C76">Mon</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Tue</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: rgba(15,118,110,0.08); color: #5D7C76">Wed</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: #0F766E; color: #FFFFFF">Thu</span><span style="flex: 1; padding: 7px 0; border-radius: 8px; font-size: 13px; font-weight: 700; background: rgba(15,118,110,0.08); color: #5D7C76">Fri</span></div>
+<div style="font-size: 15px"><b>11:00 – 14:00</b> · last appointment 13:30</div>
+</div>
+</div>
+</section>
+<section style="position: relative; padding: 48px clamp(24px, 5vw, 96px) 96px">
+<div style="border-radius: 36px; padding: 60px 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; background: linear-gradient(135deg, #10B981, #0F766E 60%, #0B3B35); color: #fff">
+<h2 style="margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 700">Try it with a demo account.</h2>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #E6FFFA">Log in as Bilal, Usama, Rabia or Hira, or as reception. Password for every account: Demo123!</p>
+<a class="btn" href="https://shifacare-clinic-lyart.vercel.app" style="margin-top: 8px; padding: 16px 28px; border-radius: 999px; background: #fff; color: #0B3B35; font-weight: 700; font-size: 16px; text-decoration: none">Open the live demo</a>
+</div>
+</section>
+<footer style="position: relative; border-top: 1px solid rgba(15,118,110,0.15)">
+<div style="padding: 26px clamp(24px, 5vw, 96px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #4E6B65">
+<span><b style="color: #0B2A26">ShifaCare Family Clinic</b> · Islamabad · In an emergency, call 1122</span>
+<span>Team Outlier · University of Lahore · <a href="https://github.com/shahidbnriaz/shifacare-clinic">GitHub</a></span>
+</div>
+</footer>
+</div>
+</body>
+</html>
