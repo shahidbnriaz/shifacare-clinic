@@ -1,4 +1,30 @@
-# ShifaCare — 4-minute demo script
+# ShifaCare — demo scripts
+
+- **Part A:** 3-minute recorded video for the submission (Google Drive)
+- **Part B:** 4-minute live demo for the judge
+
+---
+
+# Part A — 3-minute video (max 3:00)
+
+Record with the **live link**, not localhost. Recording tools: Windows **Snipping Tool → Record** (Win + Shift + R) or OBS. Use 1080p, zoom the browser to 110%, and keep the voice-over short.
+
+**Before you record:** log in as Reception → **Reset demo data** → log out.
+
+| Time | On screen | Say |
+|---|---|---|
+| 0:00–0:15 | Login page | "ShifaCare: an AI assistant that books, moves and cancels clinic appointments. The AI only understands the request. Our backend and database check every rule and save only after the patient confirms." |
+| 0:15–0:25 | Click **Bilal Hassan** | "Bilal has an appointment with Dr. Nadia on Thursday 17 December at 11:00. Clinic date is Tuesday 15 December." |
+| 0:25–1:10 | Type `I'm busy the day after tomorrow, can we move my appointment to Friday, same time?` | "Progress messages show what it's checking… It shows the old and new time and asks me to confirm. Nothing has changed yet." → click **Confirm** → "Saved, and My appointments now shows Friday 11:00." |
+| 1:10–1:45 | Log out → **Reception** → All appointments, then **Day schedule** → Thursday 17 | "Reception sees the new time and the change history. The Thursday 11:00 slot is free again." |
+| 1:45–2:40 | Log out → **Hira Siddiqui** → type `Book me with Dr. Nadia on Friday at 11` | "Hira asks for the slot Bilal just took. It's blocked, and she's offered the nearest real free slots." → click **Fri 18 Dec 11:30** → **Confirm** → "Booked normally." |
+| 2:40–3:00 | Hira's appointments panel | "No double booking, no change without confirmation, working hours and privacy, all enforced by the backend. Thank you." |
+
+**After recording:** trim to 3:00 or less, upload to Google Drive, then **Share → General access → Anyone with the link → Viewer**. Open the link in an incognito window and check it plays. Finally, reset the demo data again.
+
+---
+
+# Part B — 4-minute live demo
 
 **Live link:** https://shifacare-clinic-lyart.vercel.app · every password `Demo123!`
 

@@ -3,8 +3,16 @@
 Patients book, reschedule and cancel appointments by chatting in plain English or Roman Urdu.
 **The AI only understands the request. The backend and database check every rule and save changes — and only after the patient confirms.**
 
-🔗 **Live demo:** https://shifacare-clinic-lyart.vercel.app
-📅 **Clinic date:** Tue 15 Dec 2026, 09:00 (Asia/Karachi) — set once in `CLINIC_TODAY` / `CLINIC_NOW_TIME`
+| | |
+|---|---|
+| **Team** | Outlier |
+| **University** | University of Lahore |
+| **Members** | Solo team (one member covering all four roles) |
+| **Live demo** | https://shifacare-clinic-lyart.vercel.app |
+| **Demo video** | _link will be added here_ |
+| **Repository** | https://github.com/shahidbnriaz/shifacare-clinic |
+
+📅 **Clinic date:** Tue 15 Dec 2026, 09:00 (Asia/Karachi), set once in `CLINIC_TODAY` / `CLINIC_NOW_TIME`
 
 ---
 
@@ -116,12 +124,29 @@ npm run install:all
 npm run dev        # web http://localhost:5173 · API http://localhost:4000
 ```
 
+## Environment variables
+
+| Name | Required | Purpose |
+|---|---|---|
+| `OPENROUTER_API_KEY` | yes | AI model access (OpenRouter) |
+| `OPENROUTER_MODEL` | no | Model id, default `anthropic/claude-sonnet-5.5` |
+| `JWT_SECRET` | yes | Signs login tokens |
+| `CLINIC_TODAY` | yes | Fixed clinic date, `2026-12-15` |
+| `CLINIC_NOW_TIME` | yes | Fixed clinic time, `09:00` |
+| `TURSO_DATABASE_URL` | production | Hosted database URL (added by the Vercel Turso integration) |
+| `TURSO_AUTH_TOKEN` | production | Hosted database token (added by the Vercel Turso integration) |
+| `PORT` | no | Local API port, default `4000` |
+
+Only `.env.example` with empty placeholders is committed. Real values live in `.env` (git-ignored) and in Vercel's settings.
+
 ## Deploy (Vercel)
 
 Import the repo → preset **Other** (settings come from `vercel.json`) → add `OPENROUTER_API_KEY`, `CLINIC_TODAY`, `CLINIC_NOW_TIME`, `JWT_SECRET` → Storage → **Turso** (adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`) → redeploy.
 The database creates its tables and demo data on first request.
 
 ## Team roles
+
+Team Outlier is a solo team: one member delivered all four roles.
 
 | Role | Delivered |
 |---|---|
