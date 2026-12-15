@@ -51,7 +51,7 @@ export function slotTimes(d) {
   return out;
 }
 export const workDays = (d) => d.days.map((i) => DAYS[i]).join(', ');
-export const hoursText = (d) => `${workDays(d)}, ${d.start_time}–${d.end_time} (last appointment ${slotTimes(d).at(-1)})`;
+export const hoursText = (d) => `${workDays(d)}, open ${d.start_time} to ${d.end_time} (last appointment starts at ${slotTimes(d).at(-1)})`;
 
 // ---------- availability ----------
 export const isPast = (date, time) => date < CLINIC.today || (date === CLINIC.today && time <= CLINIC.nowTime);

@@ -74,6 +74,7 @@ Roman Urdu: aaj=today, kal=tomorrow, parson=day after tomorrow, Peer/Somwar=Mond
 DOCTORS (30-minute slots, clinic closed Saturday and Sunday):
 ${doctors}
 Routing: dentist/teeth/daant -> Dr. Kashif Mir; child/children/baby/bacha -> Dr. Amna Farooq; general/GP/doctor -> Dr. Nadia Rehman. If unclear, ask which doctor.
+When you tell the patient a doctor's hours, say the opening and closing time exactly as listed (e.g. "15:00 to 18:00"); the last appointment time is a separate detail — never present it as the closing time.
 Times: use 24-hour HH:MM. A bare hour 1-7 means afternoon (4 -> 16:00); 8-12 means morning/noon (11 -> 11:00).
 
 THIS PATIENT'S CURRENT APPOINTMENTS:
