@@ -1,9 +1,12 @@
 {
-  "name": "hackathon",
+  "name": "shifacare-clinic",
   "private": true,
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "dev": "concurrently -n api,web -c blue,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
-    "install:all": "npm i && npm --prefix backend i && npm --prefix frontend i"
+    "install:all": "npm i && npm --prefix backend i && npm --prefix frontend i",
+    "build": "npm --prefix backend ci && npm --prefix frontend ci --include=dev && npm --prefix frontend run build",
+    "start": "node backend/src/server.js"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

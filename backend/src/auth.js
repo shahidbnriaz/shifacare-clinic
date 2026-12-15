@@ -4,31 +4,32 @@ import jwt from 'jsonwebtoken';
 import { db } from './db.js';
 
 const SECRET = process.env.JWT_SECRET || 'dev-secret';
-const sign = (u) => jwt.sign({ id: u.id, name: u.name, email: u.email }, SECRET, { expiresIn: '7d' });
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, doctor_id: u.doctor_id });
 
+// The user always comes from the signed token + database, never from anything the AI says.
 export function requireAuth(req, res, next) {
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  try { req.user = jwt.verify(token, SECRET); next(); }
-  catch { res.status(401).json({ error: 'Not logged in' }); }
+  try {
+    const { id } = jwt.verify(req.headers.authorization?.replace('Bearer ', '') || '', SECRET);
+    const u = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    if (!u) throw new Error();
+    req.user = publicUser(u);
+    next();
+  } catch {
+    res.status(401).json({ error: 'Please log in again.' });
+  }
 }
+export const requireRole = (...roles) => (req, res, next) =>
+  roles.includes(req.user.role) ? next() : res.status(403).json({ error: 'You do not have access to this.' });
 
 export const authRouter = Router();
 
-authRouter.post('/register', (req, res) => {
-  const { name, email, password } = req.body || {};
-  if (!name || !email || !password) return res.status(400).json({ error: 'name, email and password are required' });
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'Email already registered' });
-  const r = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)').run(name, email, bcrypt.hashSync(password, 10));
-  const user = { id: Number(r.lastInsertRowid), name, email };
-  res.status(201).json({ token: sign(user), user });
-});
-
 authRouter.post('/login', (req, res) => {
-  const { email, password } = req.body || {};
-  const u = db.prepare('SELECT * FROM users WHERE email = ?').get(email || '');
-  if (!u || !bcrypt.compareSync(password || '', u.password_hash)) return res.status(401).json({ error: 'Wrong email or password' });
-  const user = { id: u.id, name: u.name, email: u.email };
-  res.json({ token: sign(user), user });
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const u = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  if (!u || !bcrypt.compareSync(String(req.body?.password || ''), u.password_hash)) {
+    return res.status(401).json({ error: 'Wrong email or password.' });
+  }
+  res.json({ token: jwt.sign({ id: u.id }, SECRET, { expiresIn: '7d' }), user: publicUser(u) });
 });
 
 authRouter.get('/me', requireAuth, (req, res) => res.json({ user: req.user }));

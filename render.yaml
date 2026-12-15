@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: shifacare-clinic
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: CLINIC_TODAY
+        value: "2026-12-15"
+      - key: CLINIC_NOW_TIME
+        value: "09:00"
+      - key: OPENROUTER_MODEL
+        value: anthropic/claude-sonnet-5.5
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OPENROUTER_API_KEY
+        sync: false

@@ -1,28 +1,34 @@
 import { useEffect, useState } from 'react'
-import { api } from './api'
+import { api, getToken, setToken } from './api'
+import Login from './components/Login'
+import Header from './components/Header'
+import PatientView from './components/PatientView'
+import ReceptionView from './components/ReceptionView'
 
-// Placeholder screen: confirms frontend -> backend -> AI wiring. Replace once the problem is announced.
 export default function App() {
-  const [health, setHealth] = useState(null)
-  const [error, setError] = useState('')
+  const [config, setConfig] = useState(null)
+  const [user, setUser] = useState(null)
+  const [checking, setChecking] = useState(Boolean(getToken()))
 
   useEffect(() => {
-    api('/health').then(setHealth).catch((e) => setError(e.message))
+    api('/config').then(setConfig).catch(() => {})
+    if (getToken()) api('/auth/me').then((d) => setUser(d.user)).catch(() => setToken(null)).finally(() => setChecking(false))
+    const onLogout = () => setUser(null)
+    window.addEventListener('logout', onLogout)
+    return () => window.removeEventListener('logout', onLogout)
   }, [])
 
+  const logout = () => { setToken(null); setUser(null) }
+
+  if (checking) return <div className="min-h-screen grid place-items-center text-slate-500">Loading…</div>
+  if (!user) return <Login config={config} onLogin={(token, u) => { setToken(token); setUser(u) }} />
+
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="bg-white rounded-2xl shadow p-8 w-full max-w-md space-y-3">
-        <h1 className="text-2xl font-bold text-slate-800">Hackathon starter</h1>
-        {error && <p className="text-red-600">Backend: {error}</p>}
-        {health && (
-          <ul className="text-slate-700 space-y-1">
-            <li>Backend: <b className="text-green-600">ok</b></li>
-            <li>Database: <b className="text-green-600">{health.db}</b></li>
-            <li>AI key: <b className={health.aiKey ? 'text-green-600' : 'text-amber-600'}>{health.aiKey ? 'set' : 'missing'}</b> ({health.provider})</li>
-          </ul>
-        )}
-      </div>
+    <div className="min-h-screen flex flex-col">
+      <Header config={config} user={user} onLogout={logout} />
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5">
+        {user.role === 'patient' ? <PatientView user={user} config={config} /> : <ReceptionView user={user} config={config} />}
+      </main>
     </div>
   )
 }
