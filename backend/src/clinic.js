@@ -38,10 +38,13 @@ export function normTime(t) {
 }
 export const slot = (date, time) => ({ date, time, label: `${longDate(date)} at ${time}`, short: `${shortDate(date)} ${time}` });
 
-// ---------- doctors ----------
-const toDoctor = (r) => ({ ...r, days: r.days.split(',').map(Number) });
-export const listDoctors = () => db.prepare('SELECT * FROM doctors ORDER BY id').all().map(toDoctor);
-export const getDoctor = (id) => { const r = db.prepare('SELECT * FROM doctors WHERE id = ?').get(Number(id) || 0); return r ? toDoctor(r) : null; };
+// ---------- doctors (fixed list, cached in memory) ----------
+let DOCS = [];
+export async function loadDoctors() {
+  DOCS = (await db.all('SELECT * FROM doctors ORDER BY id')).map((r) => ({ ...r, days: r.days.split(',').map(Number) }));
+}
+export const listDoctors = () => DOCS;
+export const getDoctor = (id) => DOCS.find((d) => d.id === Number(id)) || null;
 export function slotTimes(d) {
   const out = [];
   for (let m = toMin(d.start_time); m + 30 <= toMin(d.end_time); m += 30) out.push(fromMin(m));
@@ -52,15 +55,22 @@ export const hoursText = (d) => `${workDays(d)}, ${d.start_time}–${d.end_time}
 
 // ---------- availability ----------
 export const isPast = (date, time) => date < CLINIC.today || (date === CLINIC.today && time <= CLINIC.nowTime);
-const takenStmt = db.prepare("SELECT id FROM appointments WHERE doctor_id = ? AND date = ? AND time = ? AND status = 'BOOKED' AND id != ?");
-const clashStmt = db.prepare("SELECT id FROM appointments WHERE patient_id = ? AND date = ? AND time = ? AND status = 'BOOKED' AND id != ?");
-export const isTaken = (doctorId, date, time, ignoreId = 0) => Boolean(takenStmt.get(doctorId, date, time, ignoreId));
-const patientClash = (patientId, date, time, ignoreId = 0) => Boolean(clashStmt.get(patientId, date, time, ignoreId));
+
+// One query: every BOOKED "date time" for a doctor (and the patient's own) in a date range.
+async function busySets(doctorId, from, to, { ignoreId = 0, patientId = null } = {}) {
+  const rows = await db.all(
+    "SELECT doctor_id, patient_id, date, time FROM appointments WHERE status = 'BOOKED' AND id != ? AND date BETWEEN ? AND ? AND (doctor_id = ? OR patient_id = ?)",
+    ignoreId, from, to, doctorId, patientId ?? -1);
+  return {
+    doctor: new Set(rows.filter((r) => r.doctor_id === Number(doctorId)).map((r) => `${r.date} ${r.time}`)),
+    patient: new Set(rows.filter((r) => patientId && r.patient_id === patientId).map((r) => `${r.date} ${r.time}`)),
+  };
+}
 
 const fail = (code, message) => ({ ok: false, code, message });
 
 // Every rule the clinic has. Used when proposing AND again when saving.
-export function checkSlot(doctorId, date, time, { ignoreId = 0, patientId = null } = {}) {
+export async function checkSlot(doctorId, date, time, { ignoreId = 0, patientId = null } = {}) {
   const d = getDoctor(doctorId);
   if (!d) return fail('BAD_DOCTOR', 'Unknown doctor.');
   if (!isDate(date)) return fail('BAD_DATE', `"${date}" is not a valid date.`);
@@ -73,27 +83,32 @@ export function checkSlot(doctorId, date, time, { ignoreId = 0, patientId = null
   if (toMin(t) % 30) return fail('NOT_SLOT', `Appointments are 30 minutes and start on the hour or half hour (e.g. ${d.start_time}, ${fromMin(toMin(d.start_time) + 30)}).`);
   if (!slotTimes(d).includes(t)) return fail('OUTSIDE_HOURS', `${t} is outside ${d.name}'s working hours on ${DAYS[wd]} (${d.start_time}–${d.end_time}, last appointment ${slotTimes(d).at(-1)}).`);
   if (isPast(date, t)) return fail('PAST', `${longDate(date)} at ${t} has already passed (clinic time is ${CLINIC.nowTime}).`);
-  if (isTaken(d.id, date, t, ignoreId)) return fail('TAKEN', `${d.name} is already booked on ${longDate(date)} at ${t}.`);
-  if (patientId && patientClash(patientId, date, t, ignoreId)) return fail('PATIENT_CLASH', `You already have another appointment on ${longDate(date)} at ${t}.`);
+  const busy = await busySets(d.id, date, date, { ignoreId, patientId });
+  if (busy.doctor.has(`${date} ${t}`)) return fail('TAKEN', `${d.name} is already booked on ${longDate(date)} at ${t}.`);
+  if (busy.patient.has(`${date} ${t}`)) return fail('PATIENT_CLASH', `You already have another appointment on ${longDate(date)} at ${t}.`);
   return { ok: true, doctor: d, date, time: t };
 }
 
-export function freeSlots(doctorId, date, { ignoreId = 0, patientId = null } = {}) {
+const freeFrom = (d, date, busy) => (!d.days.includes(weekdayOf(date)) ? []
+  : slotTimes(d).filter((t) => !isPast(date, t) && !busy.doctor.has(`${date} ${t}`) && !busy.patient.has(`${date} ${t}`)));
+
+export async function freeSlots(doctorId, date, opts = {}) {
   const d = getDoctor(doctorId);
   if (!d || !isDate(date)) return [];
-  if (!d.days.includes(weekdayOf(date))) return [];
-  return slotTimes(d).filter((t) => !isPast(date, t) && !isTaken(d.id, date, t, ignoreId) && !(patientId && patientClash(patientId, date, t, ignoreId)));
+  return freeFrom(d, date, await busySets(d.id, date, date, opts));
 }
 
 // Nearest real free slots: up to 3 on the requested day (closest to the asked time), then the next working days.
-export function alternatives(doctorId, date, time, { ignoreId = 0, patientId = null, max = 4 } = {}) {
+export async function alternatives(doctorId, date, time, { ignoreId = 0, patientId = null, max = 4 } = {}) {
+  const d = getDoctor(doctorId);
+  if (!d) return [];
   const target = toMin(normTime(time) ?? '12:00');
   const start = isDate(date) && date > CLINIC.today ? date : CLINIC.today;
+  const busy = await busySets(d.id, start, addDays(start, 27), { ignoreId, patientId });
   const out = [];
   for (let i = 0; i < 28 && out.length < max; i++) {
     const ds = addDays(start, i);
-    const free = freeSlots(doctorId, ds, { ignoreId, patientId })
-      .sort((a, b) => Math.abs(toMin(a) - target) - Math.abs(toMin(b) - target));
+    const free = freeFrom(d, ds, busy).sort((a, b) => Math.abs(toMin(a) - target) - Math.abs(toMin(b) - target));
     const take = ds === date ? 3 : out.length ? 1 : 2;
     for (const t of free.slice(0, take)) if (out.length < max) out.push(slot(ds, t));
   }
@@ -101,21 +116,21 @@ export function alternatives(doctorId, date, time, { ignoreId = 0, patientId = n
 }
 
 // ---------- appointments ----------
-export function myAppointments(patientId) {
-  return db.prepare(`
-    SELECT a.id, a.date, a.time, a.status, a.reason, a.doctor_id, d.name AS doctor_name, d.speciality
-    FROM appointments a JOIN doctors d ON d.id = a.doctor_id
-    WHERE a.patient_id = ? ORDER BY a.status = 'CANCELLED', a.date, a.time`).all(patientId);
-}
-const ownBooked = (patientId, id) => db.prepare(`
-  SELECT a.*, d.name AS doctor_name, d.short_name, d.speciality FROM appointments a JOIN doctors d ON d.id = a.doctor_id
-  WHERE a.id = ? AND a.patient_id = ? AND a.status = 'BOOKED'`).get(Number(id) || 0, patientId);
+export const myAppointments = (patientId) => db.all(`
+  SELECT a.id, a.date, a.time, a.status, a.reason, a.doctor_id, d.name AS doctor_name, d.speciality
+  FROM appointments a JOIN doctors d ON d.id = a.doctor_id
+  WHERE a.patient_id = ? ORDER BY a.status = 'CANCELLED', a.date, a.time`, patientId);
+const ownBooked = (patientId, id) => db.get(`
+  SELECT a.*, d.name AS doctor_name FROM appointments a JOIN doctors d ON d.id = a.doctor_id
+  WHERE a.id = ? AND a.patient_id = ? AND a.status = 'BOOKED'`, Number(id) || 0, patientId);
 
 // ---------- proposals (nothing is saved until the patient confirms) ----------
-function createPending(userId, turnId, type, payload) {
-  db.prepare("UPDATE pending_actions SET status = 'SUPERSEDED', resolved_at = CURRENT_TIMESTAMP WHERE user_id = ? AND status = 'PENDING'").run(userId);
-  const r = db.prepare('INSERT INTO pending_actions (user_id, turn_id, type, payload) VALUES (?, ?, ?, ?)').run(userId, turnId, type, JSON.stringify(payload));
-  return Number(r.lastInsertRowid);
+async function createPending(userId, turnId, type, payload) {
+  const [, ins] = await db.batch([
+    ["UPDATE pending_actions SET status = 'SUPERSEDED', resolved_at = CURRENT_TIMESTAMP WHERE user_id = ? AND status = 'PENDING'", userId],
+    ['INSERT INTO pending_actions (user_id, turn_id, type, payload) VALUES (?, ?, ?, ?)', userId, turnId, type, JSON.stringify(payload)],
+  ]);
+  return ins.lastInsertRowid;
 }
 
 export function buildCard(id, type, p, status = 'PENDING') {
@@ -137,42 +152,42 @@ export function buildCard(id, type, p, status = 'PENDING') {
 
 const altCodes = new Set(['TAKEN', 'CLINIC_CLOSED', 'DOCTOR_OFF', 'OUTSIDE_HOURS', 'NOT_SLOT', 'PAST', 'PATIENT_CLASH']);
 
-export function proposeBooking(user, turnId, { doctor_id, date, time, reason }) {
-  const c = checkSlot(doctor_id, date, time, { patientId: user.id });
-  if (!c.ok) return { ...c, alternatives: altCodes.has(c.code) ? alternatives(doctor_id, date, time, { patientId: user.id }) : [] };
+export async function proposeBooking(user, turnId, { doctor_id, date, time, reason }) {
+  const c = await checkSlot(doctor_id, date, time, { patientId: user.id });
+  if (!c.ok) return { ...c, alternatives: altCodes.has(c.code) ? await alternatives(doctor_id, date, time, { patientId: user.id }) : [] };
   const payload = { doctor_id: c.doctor.id, date: c.date, time: c.time, reason: reason || null };
-  const id = createPending(user.id, turnId, 'BOOK', payload);
+  const id = await createPending(user.id, turnId, 'BOOK', payload);
   return { ok: true, action_id: id, card: buildCard(id, 'BOOK', payload) };
 }
 
-export function proposeReschedule(user, turnId, { appointment_id, new_date, new_time }) {
-  const a = ownBooked(user.id, appointment_id);
+export async function proposeReschedule(user, turnId, { appointment_id, new_date, new_time }) {
+  const a = await ownBooked(user.id, appointment_id);
   if (!a) return fail('NOT_FOUND', 'No active appointment with that id belongs to this patient.');
-  const c = checkSlot(a.doctor_id, new_date, new_time, { ignoreId: a.id, patientId: user.id });
+  const c = await checkSlot(a.doctor_id, new_date, new_time, { ignoreId: a.id, patientId: user.id });
   if (c.ok && c.date === a.date && c.time === a.time) return fail('SAME_SLOT', `The appointment is already on ${longDate(a.date)} at ${a.time}.`);
-  if (!c.ok) return { ...c, alternatives: altCodes.has(c.code) ? alternatives(a.doctor_id, new_date, new_time, { ignoreId: a.id, patientId: user.id }) : [] };
+  if (!c.ok) return { ...c, alternatives: altCodes.has(c.code) ? await alternatives(a.doctor_id, new_date, new_time, { ignoreId: a.id, patientId: user.id }) : [] };
   const payload = { appointment_id: a.id, doctor_id: a.doctor_id, old_date: a.date, old_time: a.time, date: c.date, time: c.time };
-  const id = createPending(user.id, turnId, 'RESCHEDULE', payload);
+  const id = await createPending(user.id, turnId, 'RESCHEDULE', payload);
   return { ok: true, action_id: id, card: buildCard(id, 'RESCHEDULE', payload) };
 }
 
-export function proposeCancel(user, turnId, { appointment_id }) {
-  const a = ownBooked(user.id, appointment_id);
+export async function proposeCancel(user, turnId, { appointment_id }) {
+  const a = await ownBooked(user.id, appointment_id);
   if (!a) return fail('NOT_FOUND', 'No active appointment with that id belongs to this patient.');
   const payload = { appointment_id: a.id, doctor_id: a.doctor_id, old_date: a.date, old_time: a.time };
-  const id = createPending(user.id, turnId, 'CANCEL', payload);
+  const id = await createPending(user.id, turnId, 'CANCEL', payload);
   return { ok: true, action_id: id, card: buildCard(id, 'CANCEL', payload) };
 }
 
-export const getPending = (userId) => db.prepare("SELECT * FROM pending_actions WHERE user_id = ? AND status = 'PENDING' ORDER BY id DESC LIMIT 1").get(userId);
-export const actionStatus = (id) => db.prepare('SELECT status FROM pending_actions WHERE id = ?').get(id)?.status;
+export const getPending = (userId) => db.get("SELECT * FROM pending_actions WHERE user_id = ? AND status = 'PENDING' ORDER BY id DESC LIMIT 1", userId);
+export const actionStatus = async (id) => (await db.get('SELECT status FROM pending_actions WHERE id = ?', id))?.status;
 
 // ---------- execute (only called after the patient confirms) ----------
-const logChange = db.prepare('INSERT INTO change_log (appointment_id, action, old_date, old_time, new_date, new_time, by_user_id, by_role) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-const resolve = (id, status) => db.prepare('UPDATE pending_actions SET status = ?, resolved_at = CURRENT_TIMESTAMP WHERE id = ?').run(status, id);
+const LOG_SQL = 'INSERT INTO change_log (appointment_id, action, old_date, old_time, new_date, new_time, by_user_id, by_role) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+const RESOLVE_SQL = 'UPDATE pending_actions SET status = ?, resolved_at = CURRENT_TIMESTAMP WHERE id = ?';
 
-export function confirmAction(user, actionId) {
-  const pa = db.prepare('SELECT * FROM pending_actions WHERE id = ? AND user_id = ?').get(Number(actionId) || 0, user.id);
+export async function confirmAction(user, actionId) {
+  const pa = await db.get('SELECT * FROM pending_actions WHERE id = ? AND user_id = ?', Number(actionId) || 0, user.id);
   if (!pa) return fail('NOT_FOUND', 'That request was not found.');
   if (pa.status === 'CONFIRMED') return fail('ALREADY_DONE', 'This change was already confirmed.');
   if (pa.status !== 'PENDING') return fail('NOT_ACTIVE', 'This request is no longer active, so nothing was changed. Please ask again.');
@@ -180,54 +195,60 @@ export function confirmAction(user, actionId) {
   const doc = getDoctor(p.doctor_id);
   let failure = null, message;
 
-  db.exec('BEGIN IMMEDIATE');
   try {
     if (pa.type === 'BOOK') {
-      const c = checkSlot(p.doctor_id, p.date, p.time, { patientId: user.id });
+      const c = await checkSlot(p.doctor_id, p.date, p.time, { patientId: user.id });
       if (!c.ok) failure = c;
       else {
-        const r = db.prepare("INSERT INTO appointments (doctor_id, patient_id, date, time, status, reason) VALUES (?, ?, ?, ?, 'BOOKED', ?)").run(p.doctor_id, user.id, p.date, p.time, p.reason);
-        logChange.run(Number(r.lastInsertRowid), 'BOOKED', null, null, p.date, p.time, user.id, user.role);
+        // insert + history + resolve in one atomic batch; the UNIQUE index stops a simultaneous double booking
+        await db.batch([
+          ["INSERT INTO appointments (doctor_id, patient_id, date, time, status, reason) VALUES (?, ?, ?, ?, 'BOOKED', ?)", p.doctor_id, user.id, p.date, p.time, p.reason],
+          [LOG_SQL.replace('VALUES (?,', 'VALUES (last_insert_rowid(),'), 'BOOKED', null, null, p.date, p.time, user.id, user.role],
+          [RESOLVE_SQL, 'CONFIRMED', pa.id],
+        ]);
         message = `Booked! Your appointment with ${doc.name} is on ${longDate(p.date)} at ${p.time}.`;
       }
     } else {
-      const a = ownBooked(user.id, p.appointment_id);
+      const a = await ownBooked(user.id, p.appointment_id);
       if (!a) failure = fail('NOT_FOUND', 'That appointment is no longer active.');
       else if (pa.type === 'RESCHEDULE') {
-        const c = checkSlot(a.doctor_id, p.date, p.time, { ignoreId: a.id, patientId: user.id });
+        const c = await checkSlot(a.doctor_id, p.date, p.time, { ignoreId: a.id, patientId: user.id });
         if (!c.ok) failure = c;
         else {
-          db.prepare('UPDATE appointments SET date = ?, time = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(p.date, p.time, a.id);
-          logChange.run(a.id, 'RESCHEDULED', a.date, a.time, p.date, p.time, user.id, user.role);
+          await db.batch([
+            ["UPDATE appointments SET date = ?, time = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'BOOKED'", p.date, p.time, a.id],
+            [LOG_SQL, a.id, 'RESCHEDULED', a.date, a.time, p.date, p.time, user.id, user.role],
+            [RESOLVE_SQL, 'CONFIRMED', pa.id],
+          ]);
           message = `Done! Your appointment with ${doc.name} has moved from ${longDate(a.date)} at ${a.time} to ${longDate(p.date)} at ${p.time}.`;
         }
       } else {
-        db.prepare("UPDATE appointments SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(a.id);
-        logChange.run(a.id, 'CANCELLED', a.date, a.time, null, null, user.id, user.role);
+        await db.batch([
+          ["UPDATE appointments SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = ?", a.id],
+          [LOG_SQL, a.id, 'CANCELLED', a.date, a.time, null, null, user.id, user.role],
+          [RESOLVE_SQL, 'CONFIRMED', pa.id],
+        ]);
         message = `Cancelled. Your appointment with ${doc.name} on ${longDate(a.date)} at ${a.time} has been cancelled.`;
       }
     }
-    if (failure) { db.exec('ROLLBACK'); }
-    else { resolve(pa.id, 'CONFIRMED'); db.exec('COMMIT'); }
   } catch (e) {
-    db.exec('ROLLBACK');
     if (!String(e.message).includes('UNIQUE')) throw e;
     failure = fail('TAKEN', `Sorry, ${doc.name}'s slot on ${longDate(p.date)} at ${p.time} was just taken by someone else.`);
   }
 
   if (failure) {
-    resolve(pa.id, 'FAILED');
+    await db.run(RESOLVE_SQL, 'FAILED', pa.id);
     const alts = altCodes.has(failure.code) && p.date
-      ? alternatives(p.doctor_id, p.date, p.time, { ignoreId: p.appointment_id || 0, patientId: user.id }) : [];
+      ? await alternatives(p.doctor_id, p.date, p.time, { ignoreId: p.appointment_id || 0, patientId: user.id }) : [];
     return { ...failure, message: `${failure.message} Nothing was changed.`, alternatives: alts };
   }
   return { ok: true, message, type: pa.type };
 }
 
-export function cancelAction(user, actionId) {
-  const pa = db.prepare('SELECT * FROM pending_actions WHERE id = ? AND user_id = ?').get(Number(actionId) || 0, user.id);
+export async function cancelAction(user, actionId) {
+  const pa = await db.get('SELECT * FROM pending_actions WHERE id = ? AND user_id = ?', Number(actionId) || 0, user.id);
   if (!pa) return fail('NOT_FOUND', 'That request was not found.');
   if (pa.status !== 'PENDING') return fail('NOT_ACTIVE', 'This request is no longer active.');
-  resolve(pa.id, 'CANCELLED');
+  await db.run(RESOLVE_SQL, 'CANCELLED', pa.id);
   return { ok: true, message: 'Okay, I have not changed anything. Your appointments stay as they were.' };
 }

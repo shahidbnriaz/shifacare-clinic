@@ -7,10 +7,10 @@ const SECRET = process.env.JWT_SECRET || 'dev-secret';
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, doctor_id: u.doctor_id });
 
 // The user always comes from the signed token + database, never from anything the AI says.
-export function requireAuth(req, res, next) {
+export async function requireAuth(req, res, next) {
   try {
     const { id } = jwt.verify(req.headers.authorization?.replace('Bearer ', '') || '', SECRET);
-    const u = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    const u = await db.get('SELECT * FROM users WHERE id = ?', id);
     if (!u) throw new Error();
     req.user = publicUser(u);
     next();
@@ -23,9 +23,9 @@ export const requireRole = (...roles) => (req, res, next) =>
 
 export const authRouter = Router();
 
-authRouter.post('/login', (req, res) => {
+authRouter.post('/login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
-  const u = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  const u = await db.get('SELECT * FROM users WHERE email = ?', email);
   if (!u || !bcrypt.compareSync(String(req.body?.password || ''), u.password_hash)) {
     return res.status(401).json({ error: 'Wrong email or password.' });
   }

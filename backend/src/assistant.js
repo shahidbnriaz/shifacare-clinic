@@ -8,18 +8,26 @@ const MODEL = process.env.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.5';
 const MAX_ROUNDS = 6;
 
 // ---------- chat storage ----------
-export function saveMessage(userId, role, text, meta = null, llm = null) {
-  const r = db.prepare('INSERT INTO chat_messages (user_id, role, text, meta, llm) VALUES (?, ?, ?, ?, ?)')
-    .run(userId, role, text, meta ? JSON.stringify(meta) : null, llm);
-  return formatMessage(db.prepare('SELECT * FROM chat_messages WHERE id = ?').get(Number(r.lastInsertRowid)));
+export async function saveMessage(userId, role, text, meta = null, llm = null) {
+  const r = await db.run('INSERT INTO chat_messages (user_id, role, text, meta, llm) VALUES (?, ?, ?, ?, ?)',
+    userId, role, text, meta ? JSON.stringify(meta) : null, llm);
+  const m = await db.get('SELECT * FROM chat_messages WHERE id = ?', r.lastInsertRowid);
+  return formatMessage(m, meta?.card ? { [meta.card.action_id]: await clinic.actionStatus(meta.card.action_id) } : {});
 }
-export function formatMessage(m) {
+// statuses: { action_id: current status } so old cards show Confirmed / Cancelled / Replaced
+export function formatMessage(m, statuses = {}) {
   const meta = m.meta ? JSON.parse(m.meta) : {};
-  if (meta.card) meta.card.status = clinic.actionStatus(meta.card.action_id) || meta.card.status;
+  if (meta.card) meta.card.status = statuses[meta.card.action_id] || meta.card.status;
   return { id: m.id, role: m.role, text: m.text, ...meta, created_at: m.created_at };
 }
-export const chatHistory = (userId) =>
-  db.prepare('SELECT * FROM chat_messages WHERE user_id = ? ORDER BY id').all(userId).map(formatMessage);
+export async function chatHistory(userId) {
+  const [rows, acts] = await Promise.all([
+    db.all('SELECT * FROM chat_messages WHERE user_id = ? ORDER BY id', userId),
+    db.all('SELECT id, status FROM pending_actions WHERE user_id = ?', userId),
+  ]);
+  const statuses = Object.fromEntries(acts.map((a) => [a.id, a.status]));
+  return rows.map((m) => formatMessage(m, statuses));
+}
 
 // ---------- emergency guard (runs before the AI, never books) ----------
 const EMERGENCY = /(chest pain|chest is hurting|can'?t breathe|cannot breathe|can not breathe|trouble breathing|difficulty breathing|short(ness)? of breath|not breathing|unconscious|fainted|heart attack|stroke|severe bleeding|bleeding (a lot|heavily)|seizure|suicid|overdose|seene (mein|me) dard|saans (nahi|nai|nhi)|behosh)/i;
@@ -43,13 +51,13 @@ function calendar() {
   return lines.join('\n');
 }
 
-function systemPrompt(user) {
+async function systemPrompt(user, appointments) {
   const doctors = clinic.listDoctors().map((d) => `- id ${d.id}: ${d.name}, ${d.speciality}. Works ${clinic.hoursText(d)}.`).join('\n');
-  const appts = clinic.myAppointments(user.id).filter((a) => a.status === 'BOOKED');
+  const appts = appointments.filter((a) => a.status === 'BOOKED');
   const apptText = appts.length
     ? appts.map((a) => `- appointment_id ${a.id}: ${a.doctor_name} (${a.speciality}) on ${clinic.longDate(a.date)} at ${a.time}${a.reason ? ` — ${a.reason}` : ''}`).join('\n')
     : '- (none)';
-  const pending = clinic.getPending(user.id);
+  const pending = await clinic.getPending(user.id);
   let pendingText = 'None.';
   if (pending) {
     const card = clinic.buildCard(pending.id, pending.type, JSON.parse(pending.payload));
@@ -111,15 +119,15 @@ const TOOLS = [
 
 const docName = (id) => clinic.getDoctor(id)?.short_name || 'the doctor';
 const when = (date) => (clinic.isDate(date) ? clinic.dayMonth(date) : date);
-const apptOf = (user, id) => clinic.myAppointments(user.id).find((a) => a.id === Number(id));
+const apptOf = (state, id) => state.appts.find((a) => a.id === Number(id));
 
-function progressFor(user, name, a) {
+function progressFor(state, name, a) {
   switch (name) {
     case 'list_doctors': return 'Looking up our doctors and their timings…';
     case 'get_my_appointments': return 'Looking up your appointments…';
     case 'get_available_slots': return `Checking ${docName(a.doctor_id)}'s availability on ${when(a.date)}…`;
     case 'propose_booking': return `Checking ${docName(a.doctor_id)}'s availability on ${when(a.date)} at ${a.time}…`;
-    case 'propose_reschedule': { const ap = apptOf(user, a.appointment_id); return `Checking ${ap ? docName(ap.doctor_id) + "'s" : 'the'} availability on ${when(a.new_date)} at ${a.new_time}…`; }
+    case 'propose_reschedule': { const ap = apptOf(state, a.appointment_id); return `Checking ${ap ? docName(ap.doctor_id) + "'s" : 'the'} availability on ${when(a.new_date)} at ${a.new_time}…`; }
     case 'propose_cancel': return 'Finding your appointment…';
     case 'confirm_pending_action': return 'Saving your change…';
     case 'cancel_pending_action': return 'Cancelling the request…';
@@ -127,29 +135,29 @@ function progressFor(user, name, a) {
   }
 }
 
-function runTool(user, turnId, name, a, state) {
+async function runTool(user, turnId, name, a, state) {
   switch (name) {
     case 'list_doctors':
       return clinic.listDoctors().map((d) => ({ id: d.id, name: d.name, speciality: d.speciality, hours: clinic.hoursText(d) }));
     case 'get_my_appointments':
-      return clinic.myAppointments(user.id).map((x) => ({ appointment_id: x.id, doctor: x.doctor_name, date: x.date, when: `${clinic.longDate(x.date)} at ${x.time}`, status: x.status }));
+      return (await clinic.myAppointments(user.id)).map((x) => ({ appointment_id: x.id, doctor: x.doctor_name, date: x.date, when: `${clinic.longDate(x.date)} at ${x.time}`, status: x.status }));
     case 'get_available_slots': {
       const d = clinic.getDoctor(a.doctor_id);
       if (!d) return { error: 'Unknown doctor_id' };
       if (!clinic.isDate(a.date)) return { error: 'Invalid date' };
       const wd = clinic.weekdayOf(a.date);
-      const free = clinic.freeSlots(d.id, a.date, { patientId: user.id });
+      const free = await clinic.freeSlots(d.id, a.date, { patientId: user.id });
       const reason = wd === 0 || wd === 6 ? 'Clinic closed on weekends' : !d.days.includes(wd) ? `${d.name} does not work on ${clinic.DAYS[wd]}s` : free.length ? null : 'Fully booked';
       const res = { doctor: d.name, date: clinic.longDate(a.date), free_slots: free, note: reason };
       state.log.push(`Database check: ${d.name} on ${clinic.longDate(a.date)} free slots: ${free.join(', ') || 'none'}${reason ? ' (' + reason + ')' : ''}.`);
-      if (!free.length) res.alternatives = clinic.alternatives(d.id, a.date, '12:00', { patientId: user.id }).map((s) => s.label);
+      if (!free.length) res.alternatives = (await clinic.alternatives(d.id, a.date, '12:00', { patientId: user.id })).map((s) => s.label);
       return res;
     }
     case 'propose_booking':
     case 'propose_reschedule':
     case 'propose_cancel': {
       const fn = { propose_booking: clinic.proposeBooking, propose_reschedule: clinic.proposeReschedule, propose_cancel: clinic.proposeCancel }[name];
-      const r = fn(user, turnId, a);
+      const r = await fn(user, turnId, a);
       if (r.ok) {
         state.card = r.card; state.alternatives = null;
         return { ok: true, action_id: r.action_id, card_question: r.card.question,
@@ -160,10 +168,10 @@ function runTool(user, turnId, name, a, state) {
       return { ok: false, reason: r.message, code: r.code, alternatives: (r.alternatives || []).map((s) => s.label) };
     }
     case 'confirm_pending_action': {
-      const p = clinic.getPending(user.id);
+      const p = await clinic.getPending(user.id);
       if (!p || p.id !== Number(a.action_id)) return { ok: false, reason: 'There is no such pending request. Propose the change first.' };
       if (p.turn_id >= turnId) return { ok: false, reason: 'The patient has not seen this card yet. Wait for their answer.' };
-      const r = clinic.confirmAction(user, p.id);
+      const r = await clinic.confirmAction(user, p.id);
       state.changed ||= r.ok;
       if (!r.ok && r.alternatives?.length) state.alternatives = r.alternatives;
       if (!r.ok) state.log.push(`Save failed: ${r.message}`);
@@ -171,8 +179,8 @@ function runTool(user, turnId, name, a, state) {
       return r.ok ? { ok: true, saved: r.message } : { ok: false, reason: r.message, alternatives: (r.alternatives || []).map((s) => s.label) };
     }
     case 'cancel_pending_action': {
-      const p = clinic.getPending(user.id);
-      if (p) clinic.cancelAction(user, p.id);
+      const p = await clinic.getPending(user.id);
+      if (p) await clinic.cancelAction(user, p.id);
       state.log.push('Patient declined the pending request; nothing was changed.');
       return { ok: true, note: 'Request dropped. Nothing was changed.' };
     }
@@ -197,15 +205,17 @@ async function callModel(messages) {
   return msg;
 }
 
-function historyForModel(userId, currentId) {
-  return db.prepare('SELECT role, llm FROM chat_messages WHERE user_id = ? AND id < ? AND llm IS NOT NULL ORDER BY id DESC LIMIT 24')
-    .all(userId, currentId).reverse().map((m) => ({ role: m.role, content: m.llm }));
+async function historyForModel(userId, currentId) {
+  return (await db.all('SELECT role, llm FROM chat_messages WHERE user_id = ? AND id < ? AND llm IS NOT NULL ORDER BY id DESC LIMIT 24', userId, currentId))
+    .reverse().map((m) => ({ role: m.role, content: m.llm }));
 }
 
 // Runs one patient turn. onProgress(text) streams status lines to the UI.
 export async function runAssistant(user, turnId, text, onProgress) {
-  const messages = [{ role: 'system', content: systemPrompt(user) }, ...historyForModel(user.id, turnId), { role: 'user', content: text }];
-  const state = { card: null, alternatives: null, changed: false, success: null, log: [] };
+  const appts = await clinic.myAppointments(user.id);
+  const [system, history] = await Promise.all([systemPrompt(user, appts), historyForModel(user.id, turnId)]);
+  const messages = [{ role: 'system', content: system }, ...history, { role: 'user', content: text }];
+  const state = { card: null, alternatives: null, changed: false, success: null, log: [], appts };
   let reply = '';
 
   onProgress('Understanding your request…');
@@ -217,16 +227,16 @@ export async function runAssistant(user, turnId, text, onProgress) {
     for (const call of calls) {
       let args = {};
       try { args = JSON.parse(call.function.arguments || '{}'); } catch { /* keep empty */ }
-      onProgress(progressFor(user, call.function.name, args));
+      onProgress(progressFor(state, call.function.name, args));
       let result;
-      try { result = runTool(user, turnId, call.function.name, args, state); }
+      try { result = await runTool(user, turnId, call.function.name, args, state); }
       catch (e) { console.error(e); result = { error: 'Internal error while checking. Nothing was changed.' }; }
       messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result) });
     }
     onProgress('Preparing the answer…');
   }
 
-  if (state.card && clinic.actionStatus(state.card.action_id) !== 'PENDING') state.card = null;
+  if (state.card && (await clinic.actionStatus(state.card.action_id)) !== 'PENDING') state.card = null;
   if (!reply) reply = state.success || state.card?.question || 'Sorry, I could not work that out. Could you say it another way?';
   const meta = {};
   if (state.card) meta.card = state.card;
@@ -236,5 +246,5 @@ export async function runAssistant(user, turnId, text, onProgress) {
   if (state.log.length) llm += '\n[' + state.log.join(' ') + ']';
   if (state.card) llm += `\n[Confirmation card shown: action_id ${state.card.action_id} — "${state.card.question}". Waiting for the patient.]`;
   if (state.success) llm += `\n[Saved: ${state.success}]`;
-  return { message: saveMessage(user.id, 'assistant', reply, meta, llm), changed: state.changed };
+  return { message: await saveMessage(user.id, 'assistant', reply, meta, llm), changed: state.changed };
 }
